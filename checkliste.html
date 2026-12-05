@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pflege-Checkliste – Pflege-Pinnwand</title><meta name="robots" content="noindex">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d1b19;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:760px;margin:0 auto;padding:28px 22px 60px;position:relative;background:#fff}
+body{background:#f5f4f0}
+@media print{.page{max-width:none;page-break-after:always}.noprint{display:none!important}}
+.page:last-child{page-break-after:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:#0f8b7d;font-size:11pt;letter-spacing:.5px;text-transform:uppercase}
+.brand img{width:30px;height:30px;border-radius:8px}
+.cover{background:linear-gradient(165deg,#dff3ef 0%,#f5f4f0 60%)}
+.cover h1{font-size:clamp(28px,7vw,44px);line-height:1.08;letter-spacing:-1.2px;margin-top:28px;font-weight:800}
+.cover h1 em{font-style:normal;color:#0f8b7d}
+.cover p.lead{font-size:14pt;color:#5d5650;margin-top:8mm;line-height:1.45;max-width:150mm}
+.toc{margin-top:16mm;background:#fff;border-radius:14px;padding:8mm 9mm;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.toc div{display:flex;align-items:center;gap:10px;font-size:12.5pt;font-weight:600;padding:2.4mm 0;border-bottom:1px solid #eee8df}
+.toc div:last-child{border:0}
+.toc span{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#0f8b7d;color:#fff;font-size:10pt;align-items:center;justify-content:center}
+.foot{position:absolute;left:22px;right:22px;bottom:18px;font-size:8.5pt;color:#9a928a;display:flex;justify-content:space-between}
+h2{font-size:20pt;letter-spacing:-.5px;margin:9mm 0 1.5mm;display:flex;align-items:center;gap:10px}
+h2 .n{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#0f8b7d;color:#fff;font-size:13pt;align-items:center;justify-content:center}
+.intro{color:#78716a;font-size:10.5pt;margin-bottom:3mm}
+ul.check{list-style:none}
+ul.check li{display:flex;gap:10px;padding:2.3mm 0;border-bottom:1px solid #f0ece5;font-size:11pt;line-height:1.4}
+ul.check li::before{content:"";flex:0 0 15px;height:15px;border:2px solid #0f8b7d;border-radius:4px;margin-top:2px}
+ul.check li b{font-weight:700}
+ul.check li small{display:block;color:#78716a;font-size:9.5pt}
+.tip{margin-top:5mm;background:#fdf3d7;border-radius:12px;padding:4mm 5mm;font-size:10.5pt;line-height:1.45}
+.tip b{color:#a26c00}
+.end{background:linear-gradient(165deg,#0f8b7d,#0b5f56);color:#fff}
+.end .brand{color:#cfe9e4}
+.end h1{font-size:clamp(26px,6vw,38px);line-height:1.12;letter-spacing:-1px;margin-top:24px;font-weight:800}
+.end p{font-size:13pt;line-height:1.5;color:#e2f4f0;margin-top:6mm;max-width:150mm}
+.feat{margin-top:9mm;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4mm}
+.feat div{background:rgba(255,255,255,.12);border-radius:12px;padding:4mm 5mm;font-size:11pt;line-height:1.4}
+.feat b{display:block;font-size:12pt;margin-bottom:1mm}
+.buy{margin-top:12mm;display:flex;gap:9mm;align-items:center;background:#fff;color:#1d1b19;border-radius:16px;padding:7mm}
+.buy img{width:38mm;height:38mm}
+.buy .t{font-size:15pt;font-weight:800}
+.buy .u{font-size:13pt;color:#0f8b7d;font-weight:700;margin-top:2mm}
+.buy .s{font-size:10pt;color:#78716a;margin-top:2mm;line-height:1.4}
+.end .foot{color:#a8d8cf}
+</style></head><body>
+
+<section class="page cover">
+  <div class="brand"><img src="icon-192.png">Pflege-Pinnwand</div>
+  <h1>Pflege-Checkliste:<br><em>Die ersten Schritte</em><br>als pflegende Angehörige</h1>
+  <p class="lead">Wenn Mama, Papa, Oma oder Opa plötzlich Hilfe brauchen, prasselt viel auf einmal auf dich ein. Diese Checkliste zeigt dir, woran du denken solltest, Schritt für Schritt zum Abhaken.</p>
+  <div class="toc">
+    <div><span>1</span>Sofort klären: Pflegegrad &amp; Begutachtung</div>
+    <div><span>2</span>Wichtige Unterlagen sammeln</div>
+    <div><span>3</span>Den Alltag organisieren</div>
+    <div><span>4</span>Hilfe und Entlastung holen</div>
+    <div><span>5</span>An dich selbst denken</div>
+  </div>
+  <button class="noprint" onclick="print()" style="margin-top:22px;border:0;background:#1d1b19;color:#fff;font:600 15px Inter,sans-serif;padding:12px 20px;border-radius:24px;cursor:pointer">🖨️ Drucken / als PDF speichern</button>
+  <div class="foot"><span>Kostenlose Checkliste · Pflege-Pinnwand</span></div>
+</section>
+
+<section class="page">
+  <div class="brand"><img src="icon-192.png">Pflege-Pinnwand</div>
+  <h2><span class="n">1</span>Sofort klären</h2>
+  <p class="intro">Je früher der Antrag gestellt ist, desto besser: Leistungen gibt es in der Regel ab dem Monat der Antragstellung.</p>
+  <ul class="check">
+    <li><div><b>Pflegegrad bei der Pflegekasse beantragen</b><small>Die Pflegekasse sitzt bei der Krankenkasse. Ein Anruf oder ein formloses Schreiben reicht für den Antrag.</small></div></li>
+    <li><div><b>Pflegetagebuch beginnen</b><small>Eine bis zwei Wochen notieren, wobei Hilfe nötig ist und wie lange es dauert.</small></div></li>
+    <li><div><b>Begutachtung vorbereiten</b><small>Der Medizinische Dienst (bei Privatversicherten Medicproof) kommt zum Termin. Sei dabei und beschreibe auch schlechte Tage.</small></div></li>
+    <li><div><b>Hausarzt informieren</b><small>Aktuelle Diagnosen und den Medikamentenplan bereithalten lassen.</small></div></li>
+    <li><div><b>Bescheid prüfen</b><small>Bist du nicht einverstanden, kannst du innerhalb eines Monats Widerspruch einlegen.</small></div></li>
+  </ul>
+  <h2><span class="n">2</span>Wichtige Unterlagen sammeln</h2>
+  <p class="intro">Am besten alles in einen Ordner, und allen in der Familie sagen, wo er steht.</p>
+  <ul class="check">
+    <li><div><b>Versichertenkarte und Ausweis</b></div></li>
+    <li><div><b>Aktueller Medikamentenplan</b><small>Mit Dosierung und Uhrzeit, auch für den Notfall.</small></div></li>
+    <li><div><b>Arztberichte und Krankenhaus-Entlassbriefe</b></div></li>
+    <li><div><b>Vorsorgevollmacht, Patienten- und Betreuungsverfügung</b><small>Gibt es sie schon? Wenn nicht: rechtzeitig besprechen.</small></div></li>
+    <li><div><b>Kontaktliste</b><small>Hausarzt, Fachärzte, Apotheke, Pflegedienst, Familie, Nachbarn.</small></div></li>
+  </ul>
+  <div class="foot"><span>Kostenlose Checkliste · Pflege-Pinnwand</span></div>
+</section>
+
+<section class="page">
+  <div class="brand"><img src="icon-192.png">Pflege-Pinnwand</div>
+  <h2><span class="n">3</span>Den Alltag organisieren</h2>
+  <p class="intro">Hier entsteht das typische Zettelchaos. Ein fester Ort für alles spart Nerven.</p>
+  <ul class="check">
+    <li><div><b>Medikamente im Blick behalten</b><small>Wochendosierer nutzen und Rezepte rechtzeitig nachbestellen.</small></div></li>
+    <li><div><b>Alle Termine an einem Ort sammeln</b><small>Arzt, Physiotherapie, Friseur, Fußpflege, Behörden.</small></div></li>
+    <li><div><b>Aufgaben in der Familie verteilen</b><small>Wer kauft ein? Wer fährt zum Arzt? Wer erledigt den Papierkram?</small></div></li>
+    <li><div><b>Notfall-Infos sichtbar machen</b><small>Wichtigste Nummern, Allergien und Medikamente gut sichtbar, z. B. am Kühlschrank.</small></div></li>
+    <li><div><b>Wohnung sicherer machen</b><small>Stolperfallen entfernen, Licht in der Nacht, Haltegriffe im Bad.</small></div></li>
+  </ul>
+  <h2><span class="n">4</span>Hilfe und Entlastung holen</h2>
+  <p class="intro">Du musst nicht alles allein schaffen, und vieles davon steht euch zu.</p>
+  <ul class="check">
+    <li><div><b>Kostenlose Pflegeberatung nutzen</b><small>Über die Pflegekasse oder einen Pflegestützpunkt in deiner Nähe.</small></div></li>
+    <li><div><b>Kostenlosen Pflegekurs für Angehörige besuchen</b><small>Bieten viele Pflegekassen an, teils auch zu Hause.</small></div></li>
+    <li><div><b>Ambulanten Pflegedienst anfragen</b><small>Z. B. für Körperpflege oder Medikamentengabe.</small></div></li>
+    <li><div><b>Nach Entlastungsbetrag und Verhinderungspflege fragen</b><small>Je nach Pflegegrad gibt es Geld für Alltagshilfe und für Vertretung, wenn du mal ausfällst.</small></div></li>
+    <li><div><b>Hausnotruf prüfen</b><small>Gibt Sicherheit, wenn dein Angehöriger allein wohnt.</small></div></li>
+  </ul>
+  <div class="foot"><span>Kostenlose Checkliste · Pflege-Pinnwand</span></div>
+</section>
+
+<section class="page">
+  <div class="brand"><img src="icon-192.png">Pflege-Pinnwand</div>
+  <h2><span class="n">5</span>An dich selbst denken</h2>
+  <p class="intro">Pflege ist ein Marathon, kein Sprint. Nur wenn es dir gut geht, kannst du gut helfen.</p>
+  <ul class="check">
+    <li><div><b>Feste Pausen einplanen</b><small>Auch kleine Auszeiten zählen: ein Spaziergang, ein Kaffee mit einer Freundin.</small></div></li>
+    <li><div><b>Hilfe annehmen</b><small>Sag konkret, was andere übernehmen können. „Kannst du dienstags einkaufen?“ wirkt besser als „Meldet euch, wenn ihr helfen wollt“.</small></div></li>
+    <li><div><b>Austausch suchen</b><small>Angehörigengruppen vor Ort oder online helfen gegen das Gefühl, allein zu sein.</small></div></li>
+    <li><div><b>Auf Warnzeichen achten</b><small>Dauernde Erschöpfung, Schlafprobleme, Gereiztheit? Sprich mit deinem Hausarzt.</small></div></li>
+    <li><div><b>Mit dem Arbeitgeber sprechen</b><small>Frag nach, welche Möglichkeiten es gibt, Beruf und Pflege zu vereinbaren.</small></div></li>
+  </ul>
+  <div class="tip"><b>Tipp:</b> Schreib dir in einer ruhigen Minute auf, was dir Kraft gibt, und häng den Zettel dorthin, wo du ihn jeden Tag siehst. Er erinnert dich daran, auch dir selbst etwas Gutes zu tun.</div>
+  <div class="tip" style="background:#dff3ef"><b style="color:#0f8b7d">Gut zu wissen:</b> Diese Checkliste gibt einen allgemeinen Überblick und ersetzt keine Rechts-, Pflege- oder medizinische Beratung. Welche Leistungen euch genau zustehen, klärt die Pflegeberatung deiner Pflegekasse.</div>
+  <div class="foot"><span>Kostenlose Checkliste · Pflege-Pinnwand</span></div>
+</section>
+
+<section class="page end">
+  <div class="brand"><img src="icon-192.png">Pflege-Pinnwand</div>
+  <h1>Schluss mit dem Zettelchaos.<br>Alles auf einer Pinnwand.</h1>
+  <p>Die Pflege-Pinnwand ist die App fürs Handy, die genau diese Checkliste in deinen Alltag bringt: Termine, Tabletten, Aufgaben und Notfall-Infos an einem Ort, für die ganze Familie.</p>
+  <div class="feat">
+    <div><b>📅 Termine &amp; Aufgaben</b>Was ist heute dran, was ist überfällig?</div>
+    <div><b>💊 Wiederkehrende Zettel</b>Z. B. tägliche Tabletten oder der Wocheneinkauf.</div>
+    <div><b>🚑 Notfall-Karte</b>Alle wichtigen Infos auf einen Blick, auch zum Ausdrucken.</div>
+    <div><b>👨‍👩‍👧 Für die Familie</b>Wer kümmert sich um was? Einfach teilen.</div>
+  </div>
+  <div class="buy">
+    
+    <div><div class="t">Jetzt die App holen</div><a class="u" style="display:block;text-decoration:none" href="https://payhip.com/b/sdFLK">payhip.com/b/sdFLK</a><a href="https://payhip.com/b/sdFLK" style="display:inline-block;margin-top:10px;background:#0f8b7d;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:30px">Zur App →</a><div class="s">Ohne Konto, ohne Abo, läuft auf jedem Handy.</div></div>
+  </div>
+  <div class="foot"><span>Kostenlose Checkliste · Pflege-Pinnwand</span></div>
+</section>
+</body></html>
