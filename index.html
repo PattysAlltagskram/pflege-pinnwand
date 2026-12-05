@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pflege-Pinnwand">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Pflege-Pinnwand – gemeinsam gut organisiert</title>
+<style>
+:root{
+  --bg:#f5f4f0; --surface:#ffffff; --surface-2:#f0eee9; --ink:#1d1b19; --muted:#78716a; --line:#e7e3dc;
+  --accent:#0f8b7d; --accent-ink:#ffffff; --accent-soft:#dff3ef;
+  --danger:#e5484d; --danger-soft:#fde8e8; --warn:#e8a317; --warn-soft:#fdf3d7;
+  --c-termin:#3b82f6; --c-medikament:#16a34a; --c-aufgabe:#d97706; --c-einkauf:#ea580c; --c-kontakt:#8b5cf6; --c-wichtig:#e11d48;
+  --shadow:0 1px 2px rgba(20,16,12,.05),0 6px 20px rgba(20,16,12,.07);
+  --shadow-lg:0 12px 40px rgba(20,16,12,.18);
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121212; --surface:#1d1d1f; --surface-2:#2a2a2d; --ink:#f2f1ee; --muted:#a39d96; --line:#2f2f33;
+  --accent:#2bb5a3; --accent-soft:#163a35; --danger-soft:#3a1d1f; --warn-soft:#3a3018;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);
+  padding:16px 24px 12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:220px}
+.brand h1{margin:0;font-size:.78rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent)}
+.brand h1 span{color:inherit}
+.brand input{border:none;background:transparent;font-size:1.7rem;font-weight:800;letter-spacing:-.5px;padding:2px 0;width:100%;color:var(--ink);border-radius:8px}
+.brand input::placeholder{color:var(--muted);font-weight:600;font-size:1.2rem}
+.brand input:focus{outline:2px solid var(--accent-soft)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 15px;cursor:pointer;white-space:nowrap;font-weight:600;font-size:.9rem;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:transform .12s,background .15s}
+.btn:hover{background:var(--surface-2)} .btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07);background:var(--accent)}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select.btn{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2378716a' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+#fCat{display:none}
+.status{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{background:var(--surface);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile b{font-size:1.6rem;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.tile span{font-size:.78rem;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.warn{background:var(--danger-soft)} .tile.warn b{color:var(--danger)}
+.tile.today{background:var(--warn-soft)} .tile.today b{color:var(--warn)}
+.tile.week b{color:var(--accent)}
+.chips{width:100%;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;margin:0 -2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.88rem;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chips button i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{flex:1;position:relative;overflow:auto}
+#board{position:relative;min-height:100%;min-width:100%;width:1600px;height:1100px;
+  background:radial-gradient(circle,color-mix(in srgb,var(--muted) 28%,transparent) 1.2px,transparent 1.4px) 0 0/22px 22px,var(--bg)}
+.note{position:absolute;width:230px;min-height:140px;padding:14px 14px 12px 16px;border-radius:var(--r);background:var(--surface);
+  box-shadow:var(--shadow);cursor:grab;user-select:none;touch-action:none;transition:box-shadow .2s,transform .2s;transform:none!important;overflow:hidden}
+.note::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc)}
+.note:hover{box-shadow:var(--shadow-lg)}
+.note.dragging{cursor:grabbing;box-shadow:var(--shadow-lg);z-index:999!important;transform:scale(1.03)!important}
+.note.done{opacity:.5} .note.done .n-title{text-decoration:line-through}
+.note.overdue{box-shadow:0 0 0 2px var(--danger),var(--shadow)}
+.note.duetoday{box-shadow:0 0 0 2px var(--warn),var(--shadow)}
+.n-cat{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;letter-spacing:.3px;font-weight:700;color:var(--cc);background:color-mix(in srgb,var(--cc) 13%,transparent);padding:3px 9px;border-radius:999px}
+.n-title{font-size:1.05rem;font-weight:700;margin:8px 0 3px;letter-spacing:-.2px;word-wrap:break-word}
+.n-text{font-size:.88rem;white-space:pre-wrap;word-wrap:break-word;color:var(--muted);line-height:1.4}
+.n-meta{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px;font-size:.75rem}
+.n-meta span{background:var(--surface-2);border-radius:999px;padding:3px 9px;font-weight:600;color:var(--muted)}
+.n-meta .n-person{color:var(--ink)}
+.n-actions{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.n-actions button{width:32px;height:32px;border:none;border-radius:50%;background:var(--surface-2);cursor:pointer;font-size:.9rem;display:grid;place-items:center;color:var(--muted)}
+.n-actions button[data-act=done]:hover{background:var(--accent);color:#fff}
+.n-actions button:hover{background:var(--line)}
+.cat-termin{--cc:var(--c-termin)} .cat-medikament{--cc:var(--c-medikament)} .cat-aufgabe{--cc:var(--c-aufgabe)}
+.cat-einkauf{--cc:var(--c-einkauf)} .cat-kontakt{--cc:var(--c-kontakt)} .cat-wichtig{--cc:var(--c-wichtig)}
+.emergency{position:absolute;left:30px;top:30px;width:270px;background:linear-gradient(145deg,#e5484d,#c2253a);color:#fff;border-radius:var(--r);
+  padding:16px 18px;box-shadow:0 10px 30px rgba(229,72,77,.35);cursor:pointer;z-index:5}
+.emergency h3{margin:0 0 10px;font-size:.8rem;letter-spacing:1.2px;font-weight:800}
+.emergency dl{margin:0;font-size:.84rem;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.emergency dt{opacity:.75} .emergency dd{margin:0;font-weight:700;word-break:break-word}
+.emergency .hint{color:#fff;opacity:.85}
+/* Liste */
+#list{display:none;max-width:760px;margin:0 auto;padding:8px 20px 24px}
+body.listview #board{display:none} body.listview #list{display:block}
+#list>h1{display:none}
+.l-group h2{font-size:.8rem;color:var(--muted);margin:22px 4px 10px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.l-item{position:relative;display:flex;gap:14px;align-items:flex-start;background:var(--surface);border-radius:var(--r);padding:14px 14px 14px 16px;margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden;border:none!important}
+.l-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc)}
+.l-item input{appearance:none;-webkit-appearance:none;flex:none;margin:2px 0 0;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;display:grid;place-items:center;transition:.15s;background:var(--surface)}
+.l-item input:checked{background:var(--accent);border-color:var(--accent)}
+.l-item input:checked::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.l-item .grow{flex:1;min-width:0}
+.l-item .n-title{margin-top:6px}
+.l-item .btn{border:none;background:var(--surface-2);box-shadow:none;width:36px;height:36px;padding:0;color:var(--muted)}
+.l-item.done .n-title{text-decoration:line-through;opacity:.5}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+/* Dialoge */
+dialog{border:none;border-radius:24px;padding:0;width:min(520px,94vw);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lg)}
+dialog[open]{animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+dialog::backdrop{background:rgba(10,10,10,.4);backdrop-filter:blur(3px)}
+.dlg{padding:24px}
+.dlg h2{margin:0 0 14px;font-size:1.35rem;font-weight:800;letter-spacing:-.3px}
+.dlg label{display:block;font-size:.8rem;color:var(--muted);margin:12px 0 5px;font-weight:600}
+.dlg input,.dlg select,.dlg textarea{width:100%;padding:12px 14px;border:1.5px solid transparent;border-radius:14px;background:var(--surface-2);transition:.15s}
+.dlg input:focus,.dlg select:focus,.dlg textarea:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+.dlg textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.dlg-foot .left{margin-right:auto}
+.dlg-foot .btn{padding:12px 18px}
+.help p,.help li{font-size:.94rem;line-height:1.5}
+.help ol{padding-left:20px}
+.people-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.people-list span{background:var(--accent-soft);color:var(--accent);font-weight:700;border-radius:999px;padding:6px 8px 6px 14px;font-size:.9rem}
+.people-list button{border:none;background:transparent;cursor:pointer;margin-left:2px;color:inherit}
+.hint{font-size:.82rem;color:var(--muted);margin-top:6px;line-height:1.4}
+#tabbar{display:none}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu-grid .btn{padding:18px 14px;font-size:.98rem;text-align:left;border-radius:16px;white-space:normal}
+@media (max-width:760px){
+  body{font-size:16px}
+  header{padding:12px 16px 10px;padding-top:calc(12px + env(safe-area-inset-top))}
+  .brand input{font-size:1.55rem}
+  .toolbar #addBtn,.toolbar #viewBtn,.toolbar #emBtn,.toolbar #peopleBtn,.toolbar #printBtn,.toolbar #saveBtn,.toolbar #loadBtn,.toolbar #helpBtn{display:none}
+  .toolbar{position:absolute;right:16px;top:calc(18px + env(safe-area-inset-top))}
+  .toolbar select.btn{padding:8px 32px 8px 12px;font-size:.85rem;max-width:150px}
+  .status{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .status .tile:last-child{display:none}
+  .tile{padding:10px 12px} .tile b{font-size:1.4rem}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  #board{width:auto;height:auto;min-width:0;padding:8px 16px 24px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;background:var(--bg)}
+  .note,.emergency{position:relative!important;left:auto!important;top:auto!important;width:auto;min-height:0;cursor:default}
+  .emergency{grid-column:1/-1}
+  .note{padding:12px 12px 12px 15px}
+  .n-actions{position:static;justify-content:flex-start;margin:10px 0 0;order:9}
+  .note{display:flex;flex-direction:column}
+  .n-actions button{width:38px;height:38px;font-size:1rem}
+  #list{padding:4px 16px 16px}
+  dialog{width:100vw;max-width:100vw;max-height:92vh;margin:auto 0 0;border-radius:26px 26px 0 0}
+  dialog[open]{animation:sheet .26s cubic-bezier(.2,.8,.2,1)}
+  @keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+  .dlg{padding:12px 18px calc(20px + env(safe-area-inset-bottom))}
+  .dlg::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+  .dlg input,.dlg select,.dlg textarea{font-size:16px}
+  #tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;
+    background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px);
+    border:1px solid var(--line);border-radius:26px;padding:8px 4px;box-shadow:var(--shadow-lg)}
+  #tabbar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.68rem;font-weight:600;color:var(--muted);padding:2px 0;cursor:pointer}
+  #tabbar button b{font-size:1.3rem;font-weight:400;line-height:1.1;filter:grayscale(1);opacity:.7}
+  #tabbar button.on{color:var(--accent)} #tabbar button.on b{filter:none;opacity:1}
+  #tabbar .plus b{background:var(--accent);color:#fff;width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-size:1.8rem;margin-top:-26px;filter:none;opacity:1;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 45%,transparent)}
+}
+@media (max-width:370px){#board{grid-template-columns:1fr}}
+@media print{
+  header,.n-actions,dialog,#tabbar{display:none!important}
+  body{background:#fff;color:#000}
+  body.print-emergency main>*:not(#printEmergency){display:none!important}
+  #printEmergency{display:none}
+  body.print-emergency #printEmergency{display:block}
+  body:not(.print-emergency) #board{display:none!important}
+  body:not(.print-emergency) #list{display:block!important;max-width:none}
+  #list>h1{display:block!important}
+  .l-item{break-inside:avoid;box-shadow:none;border:1px solid #ccc!important}
+}
+#printEmergency{padding:30px;font-size:1.1rem}
+#printEmergency h1{color:#c62e1f;border-bottom:3px solid #c62e1f}
+#printEmergency dl{display:grid;grid-template-columns:220px 1fr;gap:8px 16px}
+#printEmergency dt{color:#555} #printEmergency dd{margin:0;font-weight:700;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Pflege-Pinnwand</h1>
+    <input id="careFor" placeholder="Für wen? z. B. Mama Helga" aria-label="Für wen ist die Pinnwand">
+  </div>
+  <div class="toolbar">
+    <button class="btn primary" id="addBtn">＋ Neuer Zettel</button>
+    <select class="btn" id="fCat" aria-label="Kategorie filtern"></select>
+    <select class="btn" id="fPerson" aria-label="Person filtern"></select>
+    <button class="btn" id="viewBtn">☰ Liste</button>
+    <button class="btn" id="emBtn">🚑 Notfall-Karte</button>
+    <button class="btn" id="peopleBtn">👪 Familie</button>
+    <button class="btn" id="printBtn">🖨 Drucken</button>
+    <button class="btn" id="saveBtn">💾 Sichern</button>
+    <button class="btn" id="loadBtn">📂 Laden</button>
+    <button class="btn" id="helpBtn">❓</button>
+    <input type="file" id="fileIn" accept=".json,application/json" hidden>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="chips" id="catChips" role="tablist" aria-label="Kategorien"></div>
+</header>
+
+<main>
+  <div id="board"></div>
+  <div id="list"></div>
+  <div id="printEmergency"></div>
+</main>
+
+<nav id="tabbar" aria-label="Navigation">
+  <button id="tList" class="on"><b>☰</b>Übersicht</button>
+  <button id="tBoard"><b>📌</b>Pinnwand</button>
+  <button id="tAdd" class="plus"><b>＋</b>Neu</button>
+  <button id="tEm"><b>🚑</b>Notfall</button>
+  <button id="tMore"><b>⋯</b>Mehr</button>
+</nav>
+
+<dialog id="moreDlg"><div class="dlg">
+  <h2>Mehr</h2>
+  <div class="menu-grid">
+    <button class="btn" data-go="peopleBtn">👪 Familie</button>
+    <button class="btn" data-go="saveBtn">📤 Teilen / Sichern</button>
+    <button class="btn" data-go="loadBtn">📂 Sicherung laden</button>
+    <button class="btn" data-go="printBtn">🖨 Drucken</button>
+    <button class="btn" data-go="installHelp">📲 Auf Startbildschirm</button>
+    <button class="btn" data-go="helpBtn">❓ Anleitung</button>
+  </div>
+  <div class="dlg-foot"><button class="btn" id="moreClose" type="button">Schließen</button></div>
+</div></dialog>
+
+<dialog id="installDlg"><div class="dlg help">
+  <h2>📲 Als App auf den Startbildschirm</h2>
+  <p><b>iPhone (Safari):</b> unten auf das Teilen-Symbol <b>□↑</b> tippen, dann <b>„Zum Home-Bildschirm“</b>.</p>
+  <p><b>Android (Chrome):</b> oben rechts auf <b>⋮</b> tippen, dann <b>„Zum Startbildschirm hinzufügen“</b> oder <b>„App installieren“</b>.</p>
+  <p>Danach öffnet sich die Pinnwand wie eine normale App, auch ohne Internet.</p>
+  <div class="dlg-foot"><button class="btn primary" id="installClose" type="button">Alles klar</button></div>
+</div></dialog>
+
+<!-- Zettel-Dialog -->
+<dialog id="noteDlg"><form class="dlg" method="dialog" id="noteForm">
+  <h2 id="noteDlgTitle">Neuer Zettel</h2>
+  <label for="nTitle">Was?</label>
+  <input id="nTitle" required maxlength="80" placeholder="z. B. Hausarzt Dr. Weber">
+  <div class="row">
+    <div><label for="nCat">Kategorie</label><select id="nCat"></select></div>
+    <div><label for="nPerson">Wer kümmert sich?</label><input id="nPerson" list="peopleData" placeholder="z. B. Patty"></div>
+  </div>
+  <div class="row">
+    <div><label for="nDate">Datum</label><input type="date" id="nDate"></div>
+    <div><label for="nTime">Uhrzeit</label><input type="time" id="nTime"></div>
+  </div>
+  <label for="nRepeat">Wiederholen</label>
+  <select id="nRepeat">
+    <option value="">nicht wiederholen</option>
+    <option value="daily">täglich</option>
+    <option value="weekly">wöchentlich</option>
+    <option value="monthly">monatlich</option>
+  </select>
+  <label for="nText">Notiz</label>
+  <textarea id="nText" maxlength="600" placeholder="Details, Adresse, Dosierung, Telefonnummer …"></textarea>
+  <div class="dlg-foot">
+    <button type="button" class="btn left" id="nDelete">🗑 Löschen</button>
+    <button type="button" class="btn" id="nCancel">Abbrechen</button>
+    <button type="submit" class="btn primary">Anpinnen</button>
+  </div>
+</form></dialog>
+<datalist id="peopleData"></datalist>
+
+<!-- Notfall-Dialog -->
+<dialog id="emDlg"><form class="dlg" method="dialog" id="emForm">
+  <h2>🚑 Notfall-Karte</h2>
+  <p class="hint">Alles, was Rettungsdienst, Klinik oder eine Vertretung sofort wissen müssen. Lässt sich einzeln ausdrucken und an den Kühlschrank hängen.</p>
+  <div class="row">
+    <div><label for="eName">Name</label><input id="eName"></div>
+    <div><label for="eBirth">Geburtsdatum</label><input id="eBirth" placeholder="TT.MM.JJJJ"></div>
+  </div>
+  <div class="row">
+    <div><label for="eGrade">Pflegegrad</label><input id="eGrade" placeholder="z. B. 3"></div>
+    <div><label for="eInsurance">Krankenkasse</label><input id="eInsurance"></div>
+  </div>
+  <div class="row">
+    <div><label for="eDoctor">Hausarzt</label><input id="eDoctor"></div>
+    <div><label for="eDoctorTel">Telefon Hausarzt</label><input id="eDoctorTel" type="tel"></div>
+  </div>
+  <label for="eContacts">Notfallkontakte (Name + Telefon)</label>
+  <textarea id="eContacts" placeholder="Patty 0170 …&#10;Bruder Tom 0151 …"></textarea>
+  <label for="eAllergies">Allergien / Unverträglichkeiten</label>
+  <input id="eAllergies">
+  <label for="eMeds">Dauermedikamente</label>
+  <textarea id="eMeds"></textarea>
+  <label for="eNotes">Wichtig zu wissen (Vorsorgevollmacht liegt …, Hörgerät, Schlüssel …)</label>
+  <textarea id="eNotes"></textarea>
+  <div class="dlg-foot">
+    <button type="button" class="btn left" id="emPrint">🖨 Nur Notfall-Karte drucken</button>
+    <button type="button" class="btn" id="emCancel">Schließen</button>
+    <button type="submit" class="btn primary">Speichern</button>
+  </div>
+</form></dialog>
+
+<!-- Familie -->
+<dialog id="peopleDlg"><div class="dlg">
+  <h2>👪 Wer hilft mit?</h2>
+  <p class="hint">Trage alle ein, die sich die Pflege teilen. Dann kannst du jedem Zettel eine Person zuordnen und nach Person filtern.</p>
+  <div class="row" style="grid-template-columns:1fr auto;align-items:end">
+    <div><label for="pName">Name</label><input id="pName" placeholder="z. B. Tom"></div>
+    <button class="btn primary" id="pAdd" type="button">Hinzufügen</button>
+  </div>
+  <div class="people-list" id="peopleList"></div>
+  <div class="dlg-foot"><button class="btn" id="pClose" type="button">Fertig</button></div>
+</div></dialog>
+
+<!-- Hilfe -->
+<dialog id="helpDlg"><div class="dlg help">
+  <h2>So funktioniert deine Pflege-Pinnwand</h2>
+  <ol>
+    <li><b>＋ Neuer Zettel:</b> Termin, Medikament, Aufgabe, Einkauf, Kontakt oder Wichtiges anpinnen.</li>
+    <li><b>Verschieben (am PC):</b> Zettel mit der Maus an ihren Platz ziehen.</li>
+    <li><b>✓ Erledigt:</b> Abhaken. Wiederkehrende Zettel (z. B. tägliche Tabletten) springen automatisch auf den nächsten Termin.</li>
+    <li><b>Gelber Rand</b> = heute fällig, <b>roter Rand</b> = überfällig.</li>
+    <li><b>☰ Übersicht:</b> alle Zettel nach Datum sortiert, ideal am Handy.</li>
+    <li><b>🚑 Notfall-Karte:</b> die wichtigsten Daten auf einen Blick, auch einzeln druckbar.</li>
+    <li><b>📤 Teilen / Sichern:</b> speichert alles in einer Datei. So kannst du die Pinnwand per WhatsApp oder E-Mail an Geschwister schicken oder auf ein anderes Gerät übertragen.</li>
+  </ol>
+  <p>Deine Daten bleiben <b>nur auf deinem Gerät</b>. Nichts wird ins Internet geschickt. Bitte sichere regelmäßig: Wenn du den Browserverlauf löschst, geht auch die Pinnwand verloren.</p>
+  <p class="hint">Die Pinnwand ist eine Organisationshilfe. Sie ersetzt keine ärztliche Beratung, Vollmacht oder professionelle Pflegeplanung.</p>
+  <div class="dlg-foot">
+    <button class="btn left" id="resetBtn" type="button">Alles leeren</button>
+    <button class="btn primary" id="helpClose" type="button">Los geht's</button>
+  </div>
+</div></dialog>
+
+<script>
+(function(){
+"use strict";
+const KEY="pflegePinnwand.v1";
+const CATS={
+  termin:{label:"Termin",icon:"📅",color:"#3b82f6"},
+  medikament:{label:"Medikament",icon:"💊",color:"#16a34a"},
+  aufgabe:{label:"Aufgabe",icon:"✅",color:"#d97706"},
+  einkauf:{label:"Einkauf",icon:"🛒",color:"#ea580c"},
+  kontakt:{label:"Kontakt",icon:"☎️",color:"#8b5cf6"},
+  wichtig:{label:"Wichtig",icon:"❗",color:"#e11d48"}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const isoDay=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)};
+const todayISO=()=>isoDay(new Date());
+function addDays(iso,n){const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return isoDay(d)}
+function addMonth(iso){const d=new Date(iso+"T12:00:00");d.setMonth(d.getMonth()+1);return isoDay(d)}
+const fmtDate=iso=>{if(!iso)return"";const[y,m,d]=iso.split("-");return`${d}.${m}.${y}`};
+
+function demo(){
+  const t=todayISO();
+  return {
+    careFor:"Mama Helga",
+    people:["Patty","Tom","Pflegedienst"],
+    emergency:{name:"Helga Muster",birth:"12.03.1944",grade:"3",insurance:"AOK",doctor:"Dr. Weber",doctorTel:"02603 123456",
+      contacts:"Patty 0170 1234567\nTom 0151 7654321",allergies:"Penicillin",meds:"Ramipril 5 mg morgens\nMetformin 500 mg mittags",
+      notes:"Vorsorgevollmacht im blauen Ordner, Wohnzimmerschrank"},
+    notes:[
+      {id:uid(),title:"Tabletten morgens",cat:"medikament",person:"Pflegedienst",date:t,time:"08:00",repeat:"daily",text:"Ramipril 5 mg mit Wasser",x:320,y:40,done:false},
+      {id:uid(),title:"Hausarzt Dr. Weber",cat:"termin",person:"Patty",date:addDays(t,3),time:"10:30",repeat:"",text:"Blutwerte besprechen, Versichertenkarte mitnehmen",x:560,y:60,done:false},
+      {id:uid(),title:"Rezept abholen",cat:"aufgabe",person:"Tom",date:addDays(t,-1),time:"",repeat:"",text:"Apotheke am Markt",x:800,y:40,done:false},
+      {id:uid(),title:"Wocheneinkauf",cat:"einkauf",person:"Patty",date:addDays(t,1),time:"",repeat:"weekly",text:"Milch, Brot, Joghurt,\nInkontinenzeinlagen",x:330,y:260,done:false},
+      {id:uid(),title:"Pflegedienst Sonnenschein",cat:"kontakt",person:"",date:"",time:"",repeat:"",text:"Frau Krämer\n02603 98765",x:570,y:290,done:false},
+      {id:uid(),title:"Pflegegrad-Höherstufung",cat:"wichtig",person:"Tom",date:addDays(t,14),time:"",repeat:"",text:"Antrag bei der Pflegekasse stellen, Pflegetagebuch führen",x:810,y:270,done:false}
+    ]
+  };
+}
+let state;
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){state=JSON.parse(raw);return true}}catch(e){}
+  state=demo();return false;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const firstVisit=!load();
+state.people=state.people||[];state.notes=state.notes||[];state.emergency=state.emergency||{};
+
+const filters={cat:"",person:""};
+function dueClass(n){
+  if(n.done||!n.date)return"";const t=todayISO();
+  if(n.date<t)return"overdue";if(n.date===t)return"duetoday";return"";
+}
+function visible(n){return(!filters.cat||n.cat===filters.cat)&&(!filters.person||n.person===filters.person)}
+function metaHTML(n){
+  const repeatTxt={daily:"🔁 täglich",weekly:"🔁 wöchentl.",monthly:"🔁 monatl."}[n.repeat]||"";
+  return `${n.date?`<span>📆 ${fmtDate(n.date)}${n.time?" · "+esc(n.time):""}</span>`:""}
+    ${repeatTxt?`<span>${repeatTxt}</span>`:""}
+    ${n.person?`<span class="n-person">👤 ${esc(n.person)}</span>`:""}`;
+}
+
+/* ---------- Rendering ---------- */
+function renderFilters(){
+  $("catChips").innerHTML=`<button data-cat="" class="${filters.cat?"":"on"}">Alle</button>`+Object.entries(CATS).map(([k,c])=>`<button data-cat="${k}" class="${filters.cat===k?"on":""}"><i style="background:${c.color}"></i>${c.label}</button>`).join("");
+  $("fCat").innerHTML=`<option value="">Alle Kategorien</option>`+Object.entries(CATS).map(([k,c])=>`<option value="${k}" ${filters.cat===k?"selected":""}>${c.icon} ${c.label}</option>`).join("");
+  $("fPerson").innerHTML=`<option value="">Alle Personen</option>`+state.people.map(p=>`<option ${filters.person===p?"selected":""}>${esc(p)}</option>`).join("");
+  $("nCat").innerHTML=Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.icon} ${c.label}</option>`).join("");
+  $("peopleData").innerHTML=state.people.map(p=>`<option value="${esc(p)}">`).join("");
+}
+function renderStatus(){
+  const open=state.notes.filter(n=>!n.done);const t=todayISO();
+  const over=open.filter(n=>n.date&&n.date<t).length;const today=open.filter(n=>n.date===t).length;
+  const week=open.filter(n=>n.date&&n.date>t&&n.date<=addDays(t,7)).length;
+  $("status").innerHTML=
+    `<div class="tile ${over?"warn":""}"><b>${over}</b><span>überfällig</span></div>`+
+    `<div class="tile today"><b>${today}</b><span>heute</span></div>`+
+    `<div class="tile week"><b>${week}</b><span>7 Tage</span></div>`+
+    `<div class="tile"><b>${open.length}</b><span>offen gesamt</span></div>`;
+}
+function renderEmergency(){
+  const e=state.emergency;
+  const rows=[["Name",e.name],["Geb.",e.birth],["Pflegegrad",e.grade],["Hausarzt",[e.doctor,e.doctorTel].filter(Boolean).join(", ")],["Allergien",e.allergies],["Notfall",(e.contacts||"").split("\n")[0]]]
+    .filter(r=>r[1]);
+  return `<div class="emergency" id="emCard" title="Zum Bearbeiten antippen"><h3>🚑 NOTFALL-KARTE</h3>
+    ${rows.length?`<dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`:`<p class="hint">Noch leer. Zum Ausfüllen antippen!</p>`}</div>`;
+}
+function renderBoard(){
+  const b=$("board");let z=10;
+  b.innerHTML=renderEmergency()+state.notes.filter(visible).map(n=>{
+    const c=CATS[n.cat]||CATS.aufgabe;const rot=((parseInt(n.id.slice(-2),36)||0)%7-3)*0.6;
+    return `<div class="note cat-${n.cat} ${n.done?"done":""} ${dueClass(n)}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px;transform:rotate(${rot}deg);z-index:${z++}">
+      <div class="n-actions"><button data-act="done" title="Erledigt">${n.done?"↩":"✓"}</button><button data-act="edit" title="Bearbeiten">✎</button></div>
+      <div class="n-cat">${c.icon} ${c.label}</div>
+      <div class="n-title">${esc(n.title)}</div>
+      ${n.text?`<div class="n-text">${esc(n.text)}</div>`:""}
+      <div class="n-meta">${metaHTML(n)}</div></div>`;
+  }).join("");
+  $("emCard").addEventListener("click",openEmergency);
+}
+function renderList(){
+  const t=todayISO();const items=state.notes.filter(visible);
+  const groups=[["⚠ Überfällig",n=>!n.done&&n.date&&n.date<t],["☀ Heute",n=>!n.done&&n.date===t],
+    ["📆 Demnächst",n=>!n.done&&n.date&&n.date>t],["📌 Ohne Datum",n=>!n.done&&!n.date],["✓ Erledigt",n=>n.done]];
+  const sorter=(a,b)=>(a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||"");
+  const careFor=state.careFor?`<h1 style="margin:0 0 4px;font-size:1.3rem">Pflege-Pinnwand für ${esc(state.careFor)}</h1>`:"";
+  $("list").innerHTML=careFor+groups.map(([title,fn])=>{
+    const g=items.filter(fn).sort(sorter);if(!g.length)return"";
+    return `<div class="l-group"><h2>${title} (${g.length})</h2>${g.map(n=>{const c=CATS[n.cat]||CATS.aufgabe;
+      return `<div class="l-item cat-${n.cat} ${n.done?"done":""}" data-id="${n.id}">
+        <input type="checkbox" data-act="done" ${n.done?"checked":""} aria-label="Erledigt">
+        <div class="grow"><div class="n-cat">${c.icon} ${c.label}</div><div class="n-title">${esc(n.title)}</div>
+        ${n.text?`<div class="n-text">${esc(n.text)}</div>`:""}<div class="n-meta">${metaHTML(n)}</div></div>
+        <button class="btn" data-act="edit">✎</button></div>`}).join("")}</div>`;
+  }).join("")||`<p class="empty">Hier ist noch nichts. Tippe auf ＋, um den ersten Zettel anzupinnen.</p>`;
+}
+function render(){renderFilters();renderStatus();renderBoard();renderList();$("careFor").value=state.careFor||""}
+
+/* ---------- Aktionen ---------- */
+function toggleDone(id){
+  const n=state.notes.find(x=>x.id===id);if(!n)return;
+  if(!n.done&&n.repeat&&n.date){
+    const step={daily:d=>addDays(d,1),weekly:d=>addDays(d,7),monthly:addMonth}[n.repeat];
+    let d=step(n.date);const t=todayISO();while(d<t)d=step(d);n.date=d;
+  }else n.done=!n.done;
+  save();render();
+}
+let editingId=null;
+function openNote(id){
+  editingId=id||null;const n=id?state.notes.find(x=>x.id===id):null;
+  $("noteDlgTitle").textContent=n?"Zettel bearbeiten":"Neuer Zettel";
+  $("nTitle").value=n?.title||"";$("nCat").value=n?.cat||(filters.cat||"aufgabe");$("nPerson").value=n?.person||filters.person||"";
+  $("nDate").value=n?.date||"";$("nTime").value=n?.time||"";$("nRepeat").value=n?.repeat||"";$("nText").value=n?.text||"";
+  $("nDelete").style.visibility=n?"visible":"hidden";$("noteDlg").showModal();$("nTitle").focus();
+}
+$("noteForm").addEventListener("submit",()=>{
+  const data={title:$("nTitle").value.trim(),cat:$("nCat").value,person:$("nPerson").value.trim(),date:$("nDate").value,
+    time:$("nTime").value,repeat:$("nRepeat").value,text:$("nText").value.trim()};
+  if(!data.title)return;
+  if(data.person&&!state.people.includes(data.person))state.people.push(data.person);
+  if(editingId)Object.assign(state.notes.find(x=>x.id===editingId),data);
+  else{const p=freeSpot();state.notes.push({id:uid(),done:false,x:p.x,y:p.y,...data})}
+  save();render();
+});
+function freeSpot(){
+  const m=document.querySelector("main");
+  for(let y=40;y<1000;y+=220)for(let x=320;x<1400;x+=240){
+    const px=x,py=y;
+    if(!state.notes.some(n=>Math.abs(n.x-px)<200&&Math.abs(n.y-py)<170))return{x:px,y:py};
+  }
+  return{x:320+Math.round(Math.random()*300),y:40+Math.round(Math.random()*200)};
+}
+$("nCancel").onclick=()=>$("noteDlg").close();
+$("nDelete").onclick=()=>{if(editingId&&confirm("Diesen Zettel wirklich löschen?")){state.notes=state.notes.filter(x=>x.id!==editingId);save();render();$("noteDlg").close()}};
+
+function clickHandler(e){
+  const btn=e.target.closest("[data-act]");if(!btn)return;
+  const id=btn.closest("[data-id]")?.dataset.id;if(!id)return;
+  e.stopPropagation();btn.dataset.act==="done"?toggleDone(id):openNote(id);
+}
+$("board").addEventListener("click",clickHandler);$("list").addEventListener("click",clickHandler);
+$("board").addEventListener("dblclick",e=>{const n=e.target.closest(".note");if(n)openNote(n.dataset.id)});
+
+/* Drag & Drop (Maus + Touch) */
+let drag=null;
+$("board").addEventListener("pointerdown",e=>{
+  if(matchMedia("(max-width:760px)").matches)return;
+  const el=e.target.closest(".note");if(!el||e.target.closest("button"))return;
+  const n=state.notes.find(x=>x.id===el.dataset.id);
+  drag={el,n,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,moved:false};
+  el.setPointerCapture(e.pointerId);
+});
+$("board").addEventListener("pointermove",e=>{
+  if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+  if(!drag.moved&&Math.hypot(dx,dy)<4)return;
+  drag.moved=true;drag.el.classList.add("dragging");
+  const b=$("board");
+  drag.n.x=Math.max(16,Math.min(b.clientWidth-226,drag.ox+dx));drag.n.y=Math.max(16,Math.min(b.clientHeight-160,drag.oy+dy));
+  drag.el.style.left=drag.n.x+"px";drag.el.style.top=drag.n.y+"px";
+});
+function endDrag(){if(!drag)return;drag.el.classList.remove("dragging");
+  if(drag.moved){state.notes=state.notes.filter(x=>x!==drag.n).concat(drag.n);save();renderBoard()}drag=null}
+$("board").addEventListener("pointerup",endDrag);$("board").addEventListener("pointercancel",endDrag);
+
+/* Notfall */
+const EM=["name","birth","grade","insurance","doctor","doctorTel","contacts","allergies","meds","notes"];
+const emId=k=>"e"+k[0].toUpperCase()+k.slice(1);
+function openEmergency(){EM.forEach(k=>$(emId(k)).value=state.emergency[k]||"");$("emDlg").showModal()}
+function readEmergency(){EM.forEach(k=>state.emergency[k]=$(emId(k)).value.trim())}
+$("emForm").addEventListener("submit",()=>{readEmergency();save();render()});
+$("emCancel").onclick=()=>$("emDlg").close();
+$("emPrint").onclick=()=>{readEmergency();save();$("emDlg").close();printEmergency()};
+function printEmergency(){
+  const e=state.emergency;const L={name:"Name",birth:"Geburtsdatum",grade:"Pflegegrad",insurance:"Krankenkasse",doctor:"Hausarzt",doctorTel:"Telefon Hausarzt",contacts:"Notfallkontakte",allergies:"Allergien",meds:"Dauermedikamente",notes:"Wichtig zu wissen"};
+  $("printEmergency").innerHTML=`<h1>🚑 NOTFALL-KARTE</h1><dl>${EM.filter(k=>e[k]).map(k=>`<dt>${L[k]}</dt><dd>${esc(e[k])}</dd>`).join("")}</dl>
+    <p style="margin-top:30px;color:#777;font-size:.85rem">Stand: ${fmtDate(todayISO())}</p>`;
+  document.body.classList.add("print-emergency");window.print();
+  setTimeout(()=>document.body.classList.remove("print-emergency"),500);
+}
+
+/* Familie */
+function renderPeople(){$("peopleList").innerHTML=state.people.map((p,i)=>`<span>${esc(p)}<button data-i="${i}" title="Entfernen">✕</button></span>`).join("")||`<span class="hint">Noch niemand eingetragen.</span>`}
+$("peopleBtn").onclick=()=>{renderPeople();$("peopleDlg").showModal();$("pName").focus()};
+$("pAdd").onclick=()=>{const v=$("pName").value.trim();if(v&&!state.people.includes(v)){state.people.push(v);save()}$("pName").value="";renderPeople();render()};
+$("pName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("pAdd").click()}});
+$("peopleList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.people.splice(+b.dataset.i,1);save();renderPeople();render()});
+$("pClose").onclick=()=>$("peopleDlg").close();
+
+/* Toolbar */
+$("addBtn").onclick=()=>openNote();
+$("catChips").onclick=e=>{const b=e.target.closest("[data-cat]");if(!b)return;filters.cat=b.dataset.cat;render()};
+$("fCat").onchange=e=>{filters.cat=e.target.value;render()};
+$("fPerson").onchange=e=>{filters.person=e.target.value;render()};
+function setView(list){document.body.classList.toggle("listview",list);$("viewBtn").classList.toggle("on",list);
+  $("viewBtn").textContent=list?"📌 Pinnwand":"☰ Liste";$("tList").classList.toggle("on",list);$("tBoard").classList.toggle("on",!list);
+  document.querySelector("main").scrollTo(0,0)}
+$("viewBtn").onclick=()=>setView(!document.body.classList.contains("listview"));
+const isPhone=()=>matchMedia("(max-width:760px)").matches;
+if(isPhone())setView(true);
+$("tList").onclick=()=>setView(true);$("tBoard").onclick=()=>setView(false);
+$("tAdd").onclick=()=>openNote();$("tEm").onclick=openEmergency;$("tMore").onclick=()=>$("moreDlg").showModal();
+$("moreClose").onclick=()=>$("moreDlg").close();
+$("moreDlg").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;$("moreDlg").close();
+  if(b.dataset.go==="installHelp")$("installDlg").showModal();else $(b.dataset.go).click()});
+$("installClose").onclick=()=>$("installDlg").close();
+$("emBtn").onclick=openEmergency;
+$("printBtn").onclick=()=>window.print();
+$("careFor").addEventListener("input",e=>{state.careFor=e.target.value;save()});
+$("saveBtn").onclick=async()=>{
+  const name=`Pflege-Pinnwand-${(state.careFor||"Sicherung").replace(/[^\wäöüÄÖÜß-]+/g,"-")}-${todayISO()}.json`;
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  try{const file=new File([blob],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:"Pflege-Pinnwand",text:"Unsere Pflege-Pinnwand. In der App unter „Mehr → Sicherung laden“ öffnen."});return}
+  }catch(err){if(err&&err.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+$("loadBtn").onclick=()=>$("fileIn").click();
+$("fileIn").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.notes))throw 0;
+      if(!confirm("Sicherung laden? Die aktuelle Pinnwand wird dabei ersetzt."))return;
+      state={careFor:d.careFor||"",people:d.people||[],emergency:d.emergency||{},notes:d.notes};save();render();
+    }catch(_){alert("Diese Datei ist keine gültige Pinnwand-Sicherung.")}};
+  r.readAsText(f);e.target.value="";
+};
+$("helpBtn").onclick=()=>$("helpDlg").showModal();
+$("helpClose").onclick=()=>$("helpDlg").close();
+$("resetBtn").onclick=()=>{if(confirm("Wirklich alle Zettel, die Familie und die Notfall-Karte löschen? Tipp: vorher 💾 Sichern.")){
+  state={careFor:"",people:[],emergency:{},notes:[]};save();render();$("helpDlg").close()}};
+
+render();
+if(firstVisit){save();$("helpDlg").showModal()}
+setInterval(renderStatus,60000);
+})();
+</script>
+</body>
+</html>
