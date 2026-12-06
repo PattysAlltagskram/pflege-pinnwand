@@ -181,4 +181,15 @@ ul.no li::before{border-color:#dc2626;border-radius:4px;background:#fff1f0}
 </div>
 
 <button class="print noprint" onclick="window.print()">Drucken / als PDF speichern</button>
+<script>
+(function(){try{
+  var p=location.pathname.replace(/^.*\/pflege-pinnwand\//,'')||'index';
+  var s=document.referrer?document.referrer.slice(0,200):null;
+  fetch('https://zkzropczmuhysnychzmp.supabase.co/rest/v1/page_views',{
+    method:'POST',
+    headers:{'apikey':'sb_publishable_oAKDUxNZgNrPDxcs7dKarw_08uyiI-v','Content-Type':'application/json','Prefer':'return=minimal'},
+    body:JSON.stringify({page:p,source:s}),keepalive:true
+  }).catch(function(){});
+}catch(e){}})();
+</script>
 </body></html>

@@ -137,4 +137,15 @@ ul.check li small{display:block;color:#78716a;font-size:9.5pt}
   </div>
   <div class="foot"><span>Kostenlose Checkliste · Pflege-Pinnwand</span></div>
 </section>
+<script>
+(function(){try{
+  var p=location.pathname.replace(/^.*\/pflege-pinnwand\//,'')||'index';
+  var s=document.referrer?document.referrer.slice(0,200):null;
+  fetch('https://zkzropczmuhysnychzmp.supabase.co/rest/v1/page_views',{
+    method:'POST',
+    headers:{'apikey':'sb_publishable_oAKDUxNZgNrPDxcs7dKarw_08uyiI-v','Content-Type':'application/json','Prefer':'return=minimal'},
+    body:JSON.stringify({page:p,source:s}),keepalive:true
+  }).catch(function(){});
+}catch(e){}})();
+</script>
 </body></html>
