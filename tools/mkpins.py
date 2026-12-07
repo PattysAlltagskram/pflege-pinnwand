@@ -1,4 +1,4 @@
-import sys
+import sys, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -35,7 +35,7 @@ def pin(path, title_black, title_teal, sub, items, cta):
         t = min(1, y / 900)
         img.paste(tuple(int(top[i] + (bot[i] - top[i]) * t) for i in range(3)), (0, y, W, y + 1))
     d = ImageDraw.Draw(img)
-    d.text((64, 70), "P F L E G E - P I N N W A N D", font=f(B, 26), fill=TEAL)
+    d.text((64, 70), " ".join(os.environ.get("PIN_LABEL","PFLEGE-PINNWAND")), font=f(B, 26), fill=TEAL)
     y = 130
     tf = f(B, 84)
     for line in wrap(d, title_black, tf, 870):
@@ -78,10 +78,11 @@ def pin(path, title_black, title_teal, sub, items, cta):
 
 
 if __name__ == "__main__":
+    # Optional: PIN_LABEL="PATTYS ALLTAGSKRAM" PIN_CTA="Vorlage ansehen" setzen.
     # Aufruf: python3 tools/mkpins.py pins/name.jpg "Titel schwarz" "Titel grün" "Untertitel" "Punkt1|Unterzeile" ... (5 Punkte, Unterzeile optional)
     a = sys.argv[1:]
     items = []
     for it in a[4:]:
         h, _, s2 = it.partition("|")
         items.append((h, s2 or None))
-    pin(a[0], a[1], a[2], a[3], items, "Zur App · 9,90 € ohne Abo")
+    pin(a[0], a[1], a[2], a[3], items, os.environ.get("PIN_CTA", "Zur App · 9,90 € ohne Abo"))
