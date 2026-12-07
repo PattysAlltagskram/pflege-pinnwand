@@ -28,6 +28,50 @@ def wrap(d, text, font, maxw):
     return lines
 
 
+NOTE_COLORS = [(255, 236, 140), (190, 228, 255), (255, 205, 190), (200, 240, 200), (230, 215, 255)]
+
+
+def board(img, top, bottom, labels):
+    """Korkwand mit schräg angepinnten, farbigen Zetteln im freien Bereich."""
+    h = bottom - top
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((64, top, 936, bottom), 28, fill=(201, 161, 114))
+    import random
+    rnd = random.Random(sum(map(ord, "".join(labels))))
+    for _ in range(900):  # Korkstruktur
+        x, yy = rnd.randint(70, 930), rnd.randint(top + 4, bottom - 4)
+        c = rnd.choice([(186, 146, 100), (214, 176, 130), (176, 136, 92)])
+        d.ellipse((x, yy, x + 3, yy + 3), fill=c)
+    k = min(4, len(labels))
+    nh = min(h - 40, 190)
+    nw = min(200, int((872 - 30 * (k + 1)) / k))
+    ft = f(B, 27)
+    for i in range(k):
+        note = Image.new("RGBA", (nw + 30, nh + 30), (0, 0, 0, 0))
+        nd = ImageDraw.Draw(note)
+        nd.rectangle((18, 20, nw + 18, nh + 20), fill=(0, 0, 0, 45))
+        note = note.filter(ImageFilter.GaussianBlur(5))
+        nd = ImageDraw.Draw(note)
+        nd.rectangle((10, 10, nw + 10, nh + 10), fill=NOTE_COLORS[i % len(NOTE_COLORS)])
+        size = 27
+        while size > 16:
+            ft = f(B, size)
+            lines = wrap(nd, labels[i], ft, nw - 28)
+            if len(lines) <= 3 and all(nd.textlength(l, font=ft) <= nw - 24 for l in lines):
+                break
+            size -= 1
+        lh = size + 8
+        ly = 10 + (nh - len(lines) * lh) // 2 + 6
+        for ln in lines[:3]:
+            nd.text((10 + nw // 2, ly), ln, font=ft, fill=INK, anchor="mt"); ly += lh
+        nd.ellipse((10 + nw // 2 - 11, 14, 10 + nw // 2 + 11, 36), fill=(214, 48, 49))
+        nd.ellipse((10 + nw // 2 - 5, 18, 10 + nw // 2 + 1, 24), fill=(255, 150, 150))
+        note = note.rotate(rnd.choice([-6, -4, -2, 2, 4, 6]), resample=Image.BICUBIC, expand=True)
+        x = 64 + 30 + i * (nw + 30) - 8
+        yy = top + (h - note.height) // 2
+        img.paste(note, (x, yy), note)
+
+
 def pin(path, title_black, title_teal, sub, items, cta):
     img = Image.new("RGB", (W, H))
     top, bot = (226, 243, 239), (245, 244, 240)
@@ -52,6 +96,9 @@ def pin(path, title_black, title_teal, sub, items, cta):
     card_h = sum(rowh) + 60
     cy = 1310 - card_h
     cy = max(cy, y + 40)
+    if cy - y >= 170:
+        board(img, y + 10, cy - 24, [h for h, _ in items])
+        d = ImageDraw.Draw(img)
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(sh).rounded_rectangle((64, cy + 8, 936, cy + card_h + 8), 32, fill=(0, 0, 0, 40))
     sh = sh.filter(ImageFilter.GaussianBlur(14))
@@ -72,7 +119,7 @@ def pin(path, title_black, title_teal, sub, items, cta):
         if i < n - 1:
             d.line((100, yy, 900, yy), fill=(235, 232, 228), width=2)
     d.rounded_rectangle((64, 1338, 936, 1430), 46, fill=TEAL)
-    d.text((500, 1384), cta, font=f(B, 36), fill="white", anchor="mm")
+    d.text((500, 1384), cta + "  →", font=f(B, 36), fill="white", anchor="mm")
     img.save(path, quality=90)
 
 
